@@ -1,0 +1,11 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+.build/
+
+# MQ tfvars may hold LDAP passwords
+mq-*.tfvars
+
+# Saved plans embed variable values (entitlement key)
+*.tfplan

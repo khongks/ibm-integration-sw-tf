@@ -1,0 +1,116 @@
+##############################################################################
+# terraform.tfvars.example
+# Copy to terraform.tfvars (tofu/terraform load it automatically) and set
+# the values for your cluster:
+#   cp terraform.tfvars.example terraform.tfvars
+#   tofu init && tofu apply
+##############################################################################
+
+# Path to your OCP cluster kubeconfig (also used by the readiness wait scripts)
+kubeconfig_path = "~/.kube/config"
+
+# -------------------------------------------------------------------
+# IBM Entitlement Key
+#
+# Needed to pull IBM ACE images from cp.icr.io. Get your key from:
+#   https://myibm.ibm.com/products-services/containerlibrary
+#
+# Can be left unset when an existing operator is reused and the
+# ibm-entitlement-key secret already exists in the namespace.
+#
+# Recommended: set it as an env var so the key isn't stored in this file:
+#   export TF_VAR_entitlement_key="<your-key>"
+# -------------------------------------------------------------------
+# entitlement_key = ""
+
+# -------------------------------------------------------------------
+# 1. IBM App Connect operator catalog (used only when installing the operator)
+#
+# The CASE version in the URL sets the operator version. Keep
+# catalog_sources_url, channel, ace_version and license consistent:
+#
+#   CASE    channel  ace_version    license
+#   13.5.0  v13.5    13.0.8.2-r1    L-RJGW-BUAA2R
+#   13.6.0  v13.6    13.0.9.0-r1    L-RJGW-BUAA2R
+#   13.7.0  v13.7    13.0.9.1-r1    L-FKNW-4ZEBCP
+#
+# Browse versions: https://github.com/IBM/cloud-pak/tree/master/repo/case/ibm-appconnect
+# catalog_source_name is read from the YAML. Only set it to override.
+# -------------------------------------------------------------------
+catalog_sources_url = "https://raw.githubusercontent.com/IBM/cloud-pak/master/repo/case/ibm-appconnect/13.6.0/OLM/catalog-sources.yaml"
+
+# -------------------------------------------------------------------
+# 2. Namespace
+#
+# Use the same namespace as ace-dashboard to reuse its operator.
+# create_namespace / create_operator_group only apply when this module
+# installs the operator.
+# -------------------------------------------------------------------
+namespace             = "ace"
+create_namespace      = true   # false = use an existing namespace and never delete it
+create_operator_group = true
+
+# -------------------------------------------------------------------
+# 3. Subscription
+#
+# operator_install:
+#   auto    skip the install if an ibm-appconnect CSV already exists in
+#           the namespace or openshift-operators (default)
+#   always  always install it
+#   never   never install it
+#
+# To list the available channels:
+#   oc get packagemanifest ibm-appconnect -n openshift-marketplace \
+#     -o jsonpath='{.status.channels[*].name}'
+# -------------------------------------------------------------------
+operator_install      = "auto"
+channel               = "v13.6"
+install_plan_approval = "Automatic"
+csv_wait_retries      = 40
+
+# -------------------------------------------------------------------
+# 4. Designer instance
+#
+# ace_version / license must be supported by the operator actually
+# installed (check with: oc get csv -n ace | grep appconnect).
+#
+# license_use (ACE values; the MQ values "NonProduction"/"Production" are rejected):
+#   AppConnectEnterpriseNonProduction   | AppConnectEnterpriseProduction
+#     Standalone ACE. No Platform UI or Keycloak needed.
+#   CloudPakForIntegrationNonProduction | CloudPakForIntegrationProduction
+#     Needs a Platform UI (PlatformNavigator) instance, and the CP4I operator
+#     must watch this namespace.
+#
+# designer_flows_operation_mode:
+#   local     API flows with local connectors (no Switch server needed)
+#   all       also event-driven flows / cloud connectors (needs a SwitchServer)
+#   disabled  no flow testing
+# -------------------------------------------------------------------
+instance_name                 = "ace-designer"
+ace_version                   = "13.0.9.0-r1"
+license                       = "L-RJGW-BUAA2R"
+license_use                   = "AppConnectEnterpriseNonProduction" # standalone; the 16.2.1 root uses CloudPakForIntegration* (platform mode)
+replicas                      = 1
+designer_flows_operation_mode = "local"
+enable_mapping_assist         = false
+enable_integration_keycloak   = false
+
+# -------------------------------------------------------------------
+# Storage (CouchDB)
+#
+# ReadWriteOnce block storage is fine, e.g.:
+#   ocs-storagecluster-ceph-rbd   (ODF Ceph RBD)
+#   ibmc-block-gold               (IBM Cloud Block Storage)
+#
+# Use storage_type = "ephemeral" for quick dev/test (no PVC is created;
+# flows are lost when the CouchDB pod restarts).
+# -------------------------------------------------------------------
+storage_type  = "persistent-claim"
+storage_class = "ocs-storagecluster-ceph-rbd"
+storage_size  = "10Gi"
+
+# -------------------------------------------------------------------
+# Readiness wait
+# -------------------------------------------------------------------
+catalog_wait_retries  = 20
+designer_wait_retries = 40

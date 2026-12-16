@@ -1,0 +1,80 @@
+##############################################################################
+# terraform.tfvars.example: all API Connect subsystems in one apply
+# Copy to terraform.tfvars (tofu/terraform load it automatically):
+#   cp terraform.tfvars.example terraform.tfvars
+#   tofu init && tofu apply
+##############################################################################
+
+# -------------------------------------------------------------------
+# Which subsystems to install
+# -------------------------------------------------------------------
+install_management  = true
+install_apigateway  = true
+install_analytics   = true
+install_devportal   = true  # needs analytics with devportal_mode = true
+install_fedapim     = true  # needs analytics with federated_api_management_mode = true
+install_nanogateway = false # needs the 12.1.1.4 release files (see nanogateway below)
+
+# -------------------------------------------------------------------
+# Shared by every subsystem
+# -------------------------------------------------------------------
+kubeconfig_path  = "~/.kube/config"
+namespace        = "apic"
+create_namespace = true
+
+# Only needed if ibm-entitlement-key doesn't exist yet:
+#   export TF_VAR_entitlement_key="<your-key>"
+# entitlement_key = ""
+
+apic_version = "12.1.1.4"
+license      = "L-JPYS-XJV9ZL" # or L-PXLC-N7T9RW (API Connect Enterprise 12.1.1)
+license_use  = "nonproduction"
+cp4i         = false
+
+# Installed once for all subsystems; each is skipped if it already runs.
+operators = {
+  install                 = "auto" # auto | always | never
+  apic_channel            = "v8.4"
+  datapower_channel       = "v1.18-sc2"
+  install_common_services = true
+  common_services_channel = "v4.19"
+  install_plan_approval   = "Automatic"
+}
+
+# -------------------------------------------------------------------
+# Per-subsystem settings: any variable of modules/<name>/variables.tf.
+# Omitted keys use the module default.
+# -------------------------------------------------------------------
+management = {
+  profile       = "n1xc2.m16"
+  storage_class = "ocs-storagecluster-ceph-rbd"
+}
+
+apigateway = {
+  profile                       = "n1xc1.m8"
+  storage_class                 = "ocs-storagecluster-ceph-rbd"
+  token_management_storage_size = "30Gi"
+  # admin_password              = ""   # unset = generated
+}
+
+analytics = {
+  profile                       = "n1xc2.m16"
+  devportal_mode                = true
+  federated_api_management_mode = true
+  storage_class                 = "ocs-storagecluster-ceph-rbd"
+  storage_size                  = "200Gi"
+}
+
+devportal = {
+  profile = "n1xc2.m4"
+}
+
+fedapim = {
+  profile = "n1xc3.m4"
+}
+
+nanogateway = {
+  release_files_dir      = "./release_files" # extracted 12.1.1.4 release_files.zip
+  enable_wildcard_routes = false             # true patches the default IngressController (cluster-wide)
+  redis_hosts            = []                # empty = deploy a standalone Valkey
+}

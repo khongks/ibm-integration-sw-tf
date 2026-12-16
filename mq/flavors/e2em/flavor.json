@@ -1,0 +1,7 @@
+{
+  "description": "The default flavor with per-queue-manager channels: <channel> (mqclient, was DEV.APP.SVRCONN) and <channel>_MCP (mcpuser, was MCP.SVRCONN), default <QMNAME>CHL. Same queues, authorities and qm.ini (from base default), plus OpenTelemetry tracing to end-to-end monitoring. Needs this namespace in ../e2e-monitoring trace_clients (Secret e2em, ConfigMap e2em-ca).",
+  "base": "default",
+  "settings": {
+    "e2e_monitoring": true
+  }
+}

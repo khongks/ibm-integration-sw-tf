@@ -1,0 +1,1 @@
+../../asset-repository/outputs.tf

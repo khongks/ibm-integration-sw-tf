@@ -1,0 +1,1 @@
+../../platform-ui/variables.tf

@@ -1,0 +1,38 @@
+##############################################################################
+# terraform.tfvars.example
+#   cp terraform.tfvars.example terraform.tfvars
+#   export TF_VAR_entitlement_key="<your-key>"   # if ibm-entitlement-key isn't in the namespace
+#   tofu init && tofu apply
+##############################################################################
+
+kubeconfig_path = "~/.kube/config"
+
+# -------------------------------------------------------------------
+# Operator: CASE ibm-datapower-operator 1.18.8 = channel v1.18-sc2.
+# Skipped when a DataPower operator already watches the namespace.
+# API Connect's (namespace-scoped in apic) watches only apic: use
+# namespace = "apic" to reuse it, or keep "datapower" to get a second,
+# namespace-scoped operator there.
+# -------------------------------------------------------------------
+namespace          = "datapower"
+operator_namespace = null # null = namespace-scoped; "openshift-operators" = cluster-scoped
+# operator_install = "auto" # auto | always | never
+
+# -------------------------------------------------------------------
+# Gateway
+# -------------------------------------------------------------------
+instance_name   = "dp-gateway"
+version_channel = "11.0-sc2"
+license         = "L-MBWD-G64ATA"
+license_use     = "nonproduction"
+replicas        = 1
+# admin_password = "..."   # default: generated (tofu output -raw admin_password)
+
+# ./config: auto-startup.cfg = default domain; <domain>/<domain>.cfg = domain
+# config_dir = "./config"
+
+routes = {
+  webgui     = { port = 9090, termination = "passthrough" } # Web GUI (web-mgmt in auto-startup.cfg)
+  rest-mgmt  = { port = 5554, termination = "passthrough" } # REST management interface
+  rest-proxy = { port = 8000, termination = "edge" }        # hello-world source-http handler
+}

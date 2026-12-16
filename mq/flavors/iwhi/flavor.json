@@ -1,0 +1,3 @@
+{
+  "description": "<channel>, <channel>_NOTLS and <channel>_ADMIN (mqapp1 / mqadmin), TRANSACTION_Q, and the MQ tracing API exit in qm.ini for IBM webMethods Hybrid Integration."
+}

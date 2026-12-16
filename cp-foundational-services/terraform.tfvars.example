@@ -1,0 +1,66 @@
+##############################################################################
+# terraform.tfvars.example
+# Copy to terraform.tfvars (tofu/terraform load it automatically):
+#   cp terraform.tfvars.example terraform.tfvars
+#   tofu init && tofu apply
+#
+# Apply ../cert-manager first.
+##############################################################################
+
+# Path to your OCP cluster kubeconfig (also used by the check/wait scripts)
+kubeconfig_path = "~/.kube/config"
+
+# -------------------------------------------------------------------
+# 0. Checks
+#
+# operator_install:
+#   auto    skip the install if ibm-common-service-operator already runs
+#           in the namespace (default)
+#   always  always install it
+#   never   never install it, only check that it's Succeeded
+# -------------------------------------------------------------------
+operator_install     = "auto"
+require_cert_manager = true
+
+# -------------------------------------------------------------------
+# 1. CatalogSource (only applied if it doesn't exist yet)
+#
+# Keep catalog_sources_url and channel consistent: CASE 4.19.x = v4.19.
+# Browse versions: https://github.com/IBM/cloud-pak/tree/master/repo/case/ibm-cp-common-services
+# -------------------------------------------------------------------
+catalog_sources_url = "https://raw.githubusercontent.com/IBM/cloud-pak/master/repo/case/ibm-cp-common-services/4.19.4/OLM/catalog-sources.yaml"
+catalog_source_name = "opencloud-operators"
+
+# -------------------------------------------------------------------
+# 2-3. Namespace and operator
+# -------------------------------------------------------------------
+namespace             = "ibm-common-services"
+create_operator_group = true
+channel               = "v4.19"
+install_plan_approval = "Automatic"
+
+# -------------------------------------------------------------------
+# 4. CommonService CR
+#
+# size: starterset (default) | starter | small | medium | large
+# -------------------------------------------------------------------
+license_accept = true
+size           = "starterset"
+
+# -------------------------------------------------------------------
+# 5. Optional OperandRequest (Cloud Paks normally request their own)
+#
+# List what the registry offers after the first apply:
+#   oc get operandregistry common-service -n ibm-common-services \
+#     -o jsonpath='{.spec.operators[*].name}'
+# -------------------------------------------------------------------
+operands = []
+# operands = ["ibm-im-operator"]   # Identity Management (Keycloak)
+
+# -------------------------------------------------------------------
+# Readiness waits
+# -------------------------------------------------------------------
+catalog_wait_retries        = 20
+csv_wait_retries            = 20
+common_service_wait_retries = 40
+operand_wait_retries        = 40

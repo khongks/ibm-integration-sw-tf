@@ -1,0 +1,55 @@
+##############################################################################
+# terraform.tfvars.example
+# Copy to terraform.tfvars (tofu/terraform load it automatically):
+#   cp terraform.tfvars.example terraform.tfvars
+#   tofu init && tofu apply
+##############################################################################
+
+# Path to your OCP cluster kubeconfig (also used by the check/wait scripts)
+kubeconfig_path = "~/.kube/config"
+
+# -------------------------------------------------------------------
+# IBM Entitlement Key (only needed if ibm-entitlement-key doesn't exist yet)
+#   export TF_VAR_entitlement_key="<your-key>"
+# -------------------------------------------------------------------
+# entitlement_key = ""
+
+# -------------------------------------------------------------------
+# 1-3. Namespace and operators
+#
+# Use the same namespace in every api-connect module. Operators are
+# installed only if no Deployment of them exists on the cluster yet
+# (install = "auto"); "always" / "never" override that.
+# -------------------------------------------------------------------
+namespace        = "apic"
+create_namespace = true
+
+operators = {
+  install                 = "auto"
+  apic_catalog_url        = "https://raw.githubusercontent.com/IBM/cloud-pak/master/repo/case/ibm-apiconnect/8.4.0/OLM/catalog-sources.yaml"
+  apic_channel            = "v8.4"
+  install_datapower       = true
+  datapower_channel       = "v1.18-sc2"
+  install_common_services = true
+  common_services_channel = "v4.19"
+  install_plan_approval   = "Automatic"
+}
+
+# -------------------------------------------------------------------
+# 4. Subsystem
+#
+# License IDs (12.1.1.0+):
+#   L-JPYS-XJV9ZL  IBM Integration Software - API Calls 16.2.1
+#   L-PXLC-N7T9RW  IBM API Connect Enterprise V12.1.1.0+
+# license_use: production | nonproduction
+# profile: n1xc2.m16 n1xc3.m16 n1xc4.m16 | n3xc2.m16 n3xc3.m16 n3xc4.m16 (HA)
+# -------------------------------------------------------------------
+instance_name = "management"
+apic_version  = "12.1.1.4"
+profile       = "n1xc2.m16"
+license       = "L-JPYS-XJV9ZL"
+license_use   = "nonproduction"
+cp4i          = false
+
+# Storage (RWO block). Null/unset = cluster default.
+storage_class = "ocs-storagecluster-ceph-rbd"

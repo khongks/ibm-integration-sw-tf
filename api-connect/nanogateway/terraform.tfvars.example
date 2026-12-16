@@ -1,0 +1,71 @@
+##############################################################################
+# terraform.tfvars.example
+# Copy to terraform.tfvars (tofu/terraform load it automatically):
+#   cp terraform.tfvars.example terraform.tfvars
+#   tofu init && tofu apply
+##############################################################################
+
+# Path to your OCP cluster kubeconfig (also used by the check/wait scripts)
+kubeconfig_path = "~/.kube/config"
+
+# -------------------------------------------------------------------
+# IBM Entitlement Key (only needed if ibm-entitlement-key doesn't exist yet)
+#   export TF_VAR_entitlement_key="<your-key>"
+# -------------------------------------------------------------------
+# entitlement_key = ""
+
+# -------------------------------------------------------------------
+# 1-3. Namespace and operators
+#
+# Use the same namespace in every api-connect module. Operators are
+# installed only if no Deployment of them exists on the cluster yet
+# (install = "auto"); "always" / "never" override that.
+# -------------------------------------------------------------------
+namespace        = "apic"
+create_namespace = true
+
+operators = {
+  install                 = "auto"
+  apic_catalog_url        = "https://raw.githubusercontent.com/IBM/cloud-pak/master/repo/case/ibm-apiconnect/8.4.0/OLM/catalog-sources.yaml"
+  apic_channel            = "v8.4"
+  install_datapower       = true
+  datapower_channel       = "v1.18-sc2"
+  install_common_services = true
+  common_services_channel = "v4.19"
+  install_plan_approval   = "Automatic"
+}
+
+# -------------------------------------------------------------------
+# 4. Subsystem
+#
+# License IDs (12.1.1.0+):
+#   L-JPYS-XJV9ZL  IBM Integration Software - API Calls 16.2.1
+#   L-PXLC-N7T9RW  IBM API Connect Enterprise V12.1.1.0+
+# license_use: production | nonproduction
+# profile: n1xc2.m4 (the only supported profile)
+# -------------------------------------------------------------------
+instance_name = "ngw"
+apic_version  = "12.1.1.4"
+profile       = "n1xc2.m4"
+license       = "L-JPYS-XJV9ZL"
+license_use   = "nonproduction"
+cp4i          = false
+
+# Extracted API Connect 12.1.1.4 release_files.zip (IBM Fix Central)
+release_files_dir = "./release_files"
+
+# Operators from the release files: auto = skip if a Deployment already exists
+nano_operator_install   = "auto"
+nano_operator_namespace = "datapower-nano-system"
+valkey_operator_install = "auto"
+
+# Wildcard routes are required. true patches the default IngressController
+# (cluster-wide change); false fails the plan if they are not allowed.
+enable_wildcard_routes = false
+
+# Leave redis_hosts empty to deploy a standalone Valkey in the namespace,
+# or point at your own Redis 7+ (then create the two secrets yourself).
+redis_hosts             = []
+redis_credential_secret = "valkey-secret"
+redis_tls_secret        = "valkey-tls"
+# valkey_storage_size   = "10Gi"   # turns on Valkey persistence

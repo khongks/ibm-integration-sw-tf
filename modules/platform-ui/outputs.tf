@@ -1,0 +1,1 @@
+../../platform-ui/outputs.tf

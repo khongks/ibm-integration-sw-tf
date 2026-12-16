@@ -1,0 +1,3 @@
+{
+  "description": "DEV.APP.SVRCONN (mqclient) and MCP.SVRCONN (mcpuser, for the MQ MCP server); qm.ini sets UserExternal. Fixed channel names: one queue manager per cluster with this flavor, or override sni_channels."
+}

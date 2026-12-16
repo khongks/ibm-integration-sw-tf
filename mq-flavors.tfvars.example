@@ -1,0 +1,62 @@
+##############################################################################
+# mq-flavors.tfvars.example: several queue managers, each with its own flavor
+#
+#   cp mq-flavors.tfvars.example mq-demo.tfvars    # edit
+#   tofu apply -var-file=mq-demo.tfvars
+#
+# terraform.tfvars is still loaded first; a variable set here (mq) replaces
+# its value there as a whole, so repeat any other mq settings you need.
+#
+# This is the desired state: a queue manager left out of the file you apply
+# is deleted. Keep one tfvars per environment/state, not per queue manager.
+#
+# Flavors (mq/flavors/<name>/: config.mqsc, qm.ini, flavor.json):
+#   default   DEV.APP.SVRCONN + MCP.SVRCONN (fixed names: one such QM per cluster)
+#   ldap      <CHL>, <CHL>_NOTLS, <CHL>_ADMIN; CONNAUTH against LDAP (vars below)
+#   mtls      SSLCAUTH(REQUIRED) + SSLPEERMAP; client cert in Secret <qm>-client-tls
+#   nativeha  Native HA (3 pods); persistent APPQ
+#   stream    streaming queues + KAFKACHL for Kafka Connect
+#   iwhi      TRANSACTION_Q + MQ tracing API exit (webMethods Hybrid Integration)
+#   e2em      default with <CHL> + <CHL>_MCP channels, plus OpenTelemetry
+#             tracing to end-to-end monitoring (needs install_e2e_monitoring)
+#   ./path    your own folder (relative to where you run tofu)
+#
+# Templates see ${instance_name}, ${qm_name}, ${namespace}, ${channel_name}
+# (default <QMNAME>CHL; MQ channel names max 20 chars incl. _ADMIN), the
+# flavor's flavor.json "vars", and mqsc_vars.
+##############################################################################
+
+mq = {
+  # namespace = "ibm-mq"
+
+  queue_managers = {
+    qm1 = {} # flavor "default": the queue manager installed so far
+
+    qmldap = {
+      flavor = "ldap"
+      mqsc_vars = {
+        ldap_conname  = "openldap.ldap.svc.cluster.local(389)"
+        ldap_user     = "uid=cpadmin,ou=Users,dc=cp,dc=internal"
+        ldap_password = "Password" # lands in a ConfigMap, as in the old mq_ldap
+      }
+    }
+
+    qmmtls = { flavor = "mtls" }
+
+    qmha = {
+      flavor       = "nativeha"
+      storage_size = "2Gi"
+    }
+
+    qmstream = { flavor = "stream" }
+
+    # qmiwhi = { flavor = "iwhi" }
+
+    # Your own MQSC on top of a flavor's settings:
+    # qmpay = {
+    #   flavor    = "nativeha"
+    #   mqsc_file = "./mq-config/payments.mqsc"
+    #   channel_name = "PAYCHL"
+    # }
+  }
+}

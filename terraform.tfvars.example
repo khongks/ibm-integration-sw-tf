@@ -1,0 +1,113 @@
+##############################################################################
+# terraform.tfvars.example: IBM Integration Software 16.2.1, one apply
+#   cp terraform.tfvars.example terraform.tfvars
+#   export TF_VAR_entitlement_key="<your-entitlement-key>"
+#   tofu init && tofu apply
+##############################################################################
+
+kubeconfig_path = "~/.kube/config"
+
+# -------------------------------------------------------------------
+# Operator scope (App Connect and MQ here are always in platform mode:
+# Platform UI Keycloak, CloudPakForIntegration licensing. For standalone
+# App Connect or MQ, apply ../ace-dashboard, ../mq, ... on their own.)
+#   cluster    operators in openshift-operators. App Connect and MQ in any
+#              namespace (default ace and ibm-mq).
+#   namespace  operators in the Platform UI namespace; App Connect and MQ
+#              must be installed there too.
+# Changing it on an existing install needs tofu destroy first.
+# -------------------------------------------------------------------
+operator_scope = "namespace"
+
+# -------------------------------------------------------------------
+# What to install (dependency order is handled for you)
+# -------------------------------------------------------------------
+install_cert_manager          = true
+install_foundational_services = false
+install_platform_ui           = true
+install_asset_repository      = false
+install_mq                    = true
+install_ace_dashboard         = true
+install_ace_designer          = true
+install_ace_runtime           = false # needs git, curl and a local ACE install (ace_runtime.ace_install_dir)
+install_e2e_monitoring        = true
+install_api_connect           = false # one APIC operator per cluster
+install_event_endpoint_mgmt   = false # EEM manager + Event Gateway (Platform UI Keycloak login)
+install_datapower             = false # DataPower Gateway + datapower/config (reuses API Connect's operator)
+
+# Trace the MQ and ACE namespaces in end-to-end monitoring
+trace_installed_namespaces = true
+
+# mq_admin_password = "..."   # default: generated (tofu output -raw mq_admin_password)
+
+# -------------------------------------------------------------------
+# Per-module settings: any variable of ../<folder>/variables.tf.
+# Omitted keys use the module default.
+# -------------------------------------------------------------------
+cert_manager = {}
+
+platform_ui = {
+  namespace = "integration"
+  replicas  = 1 # 3 for HA
+}
+
+mq = {
+  # namespace = "ibm-mq"   # default: ibm-mq (cluster) or the Platform UI namespace (namespace)
+  # queue_managers = { qm1 = {} } # default; e.g. { qma = { flavor = "e2em" }, qmb = { flavor = "e2em" } }
+}
+
+ace_dashboard = {
+  # namespace = "ace"   # default: ace (cluster) or the Platform UI namespace (namespace)
+  replicas = 1
+}
+
+ace_designer = {
+  replicas = 1
+}
+
+e2e_monitoring = {
+  size = "small" # small | medium | large
+  # trace_clients = { other-namespace = {} }
+}
+
+# ace_runtime = {
+#   git_url         = "https://github.com/<org>/<repo>"
+#   ace_install_dir = "/opt/IBM/ace-13.0.6.0"
+# }
+
+# asset_repository = {}
+
+# foundational_services = { size = "starterset" }
+
+# api_connect = {
+#   namespace       = "apic"
+#   install_fedapim = false
+#   operators       = { install_common_services = true }
+#
+#   # Post-install: SMTP + register analytics, gateway, portal, nano gateway in
+#   # Cloud Manager (see api-connect/post-install/README.md)
+#   install_post_install = true
+#   post_install = {
+#     admin_password = "..."   # after the first-login password change
+#     smtp = { host = "smtp.example.com", port = 587, sender_email = "apic@example.com" }
+#   }
+#   # Federated API Management -> Cloud Manager API control plane, after post_install.
+#   # mTLS to the FAM in this namespace by default; authentication_type = "apikey" with
+#   # endpoint, instance_id and api_key for the IBM SaaS API Control Plane.
+#   install_fedapim_post_install = true
+#   fedapim_post_install         = {}
+# }
+
+# event_endpoint_mgmt = {
+#   namespace       = "eem"   # default: eem (cluster scope) or the Platform UI namespace
+#   install_gateway = true
+#   storage_class   = "ocs-storagecluster-ceph-rbd"
+# }
+
+# datapower = {
+#   namespace     = "datapower"  # default: API Connect's namespace (reuses its DataPower operator), else datapower
+#   instance_name = "dp-gateway"
+#   replicas      = 1
+#   # config_dir  = "./datapower/config"   # auto-startup.cfg + <domain>/<domain>.cfg
+#   # routes      = { webgui = { port = 9090 }, rest-proxy = { port = 8000, termination = "edge" } }
+# }

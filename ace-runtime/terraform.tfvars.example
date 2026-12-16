@@ -1,0 +1,65 @@
+##############################################################################
+# terraform.tfvars.example
+#   cp terraform.tfvars.example terraform.tfvars
+#   tofu init && tofu apply
+#
+# Prerequisite: ../ace-dashboard has been applied, which gives you the App
+# Connect operator, the ibm-entitlement-key secret and a Ready Dashboard
+# (API on, persistent storage) in `namespace`.
+##############################################################################
+
+kubeconfig_path = "~/.kube/config"
+namespace       = "ace"
+
+# -------------------------------------------------------------------
+# ACE Dashboard: where the BAR file is uploaded
+# -------------------------------------------------------------------
+dashboard_name = "ace-dashboard"
+# dashboard_api_url    = null   # null = read the route from the Dashboard status
+# dashboard_api_insecure = true
+
+# -------------------------------------------------------------------
+# Local build: ACE install with ibmint (macOS default shown)
+# -------------------------------------------------------------------
+bar_builder     = "mqsicreatebar" # Toolkit build: generates gen/ for REST APIs. "ibmint" = runtime-only, faster
+ace_install_dir = "/Applications/IBM App Connect Enterprise"
+
+# -------------------------------------------------------------------
+# Source
+#
+# git_commit = null builds the current head of git_ref (github.com only).
+# Pin a SHA to deploy or roll back to a specific version.
+# -------------------------------------------------------------------
+git_url         = "https://github.com/khongks/FlightDetails"
+git_ref         = "main"
+# git_commit    = "1648b261d98368a618b95c87abd72ff9973d9e3d"
+git_context_dir = ""              # subdirectory holding the .project file
+project_name    = "FlightDetails" # <name> in .project; BAR = <project_name>-<commit12>.bar
+
+# -------------------------------------------------------------------
+# IntegrationRuntime
+# -------------------------------------------------------------------
+runtimes    = { flightdetails = {} } # IntegrationRuntime name => per-runtime overrides
+ace_version = "13.0.9.0-r1"
+license     = "L-RJGW-BUAA2R"
+license_use = "AppConnectEnterpriseNonProduction"
+replicas    = 1
+
+cpu_request    = "300m"
+cpu_limit      = "1"
+memory_request = "512Mi"
+memory_limit   = "1Gi"
+
+# -------------------------------------------------------------------
+# End-to-end monitoring (OpenTelemetry tracing), off by default
+#
+# Needs a Monitoring instance (../e2e-monitoring) and the e2em token
+# Secret in `namespace`: add this namespace to its trace_clients, e.g.
+# trace_clients = { ace = { create_ca_configmap = false } }.
+# (The root module does both for you.)
+# -------------------------------------------------------------------
+# enable_e2e_monitoring    = true
+# e2e_monitoring_namespace = "integration"
+# e2e_monitoring_instance  = "e2e-monitoring"
+# e2e_otel_endpoint        = null    # null = the Monitoring grpcs endpoint
+# e2e_span_processor       = "batch" # or "simple"

@@ -1,0 +1,6 @@
+{
+  "description": "Native HA (3 replicas, Raft replication over the queue manager's TLS certificate) with persistent APPQ.",
+  "settings": {
+    "availability_type": "NativeHA"
+  }
+}

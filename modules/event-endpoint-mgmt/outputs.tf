@@ -1,0 +1,1 @@
+../../event-endpoint-mgmt/outputs.tf

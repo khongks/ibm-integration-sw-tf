@@ -1,0 +1,55 @@
+##############################################################################
+# terraform.tfvars.example
+# Copy to terraform.tfvars and set the values for your cluster:
+#   cp terraform.tfvars.example terraform.tfvars
+#   tofu init && tofu apply
+#
+# Apply ../cert-manager and ../platform-ui first.
+##############################################################################
+
+kubeconfig_path = "~/.kube/config"
+
+# -------------------------------------------------------------------
+# IBM Entitlement Key (cp.icr.io images). Only needed if ibm-entitlement-key
+# doesn't exist in the namespace yet (Platform UI already creates it).
+# Recommended: export TF_VAR_entitlement_key="<your-key>"
+# -------------------------------------------------------------------
+# entitlement_key = ""
+
+# -------------------------------------------------------------------
+# 1. Operator catalog
+#   CASE ibm-integration-monitoring 1.0.3 = channel v1.0 = Monitoring 12.4.17
+# -------------------------------------------------------------------
+catalog_sources_url = "https://raw.githubusercontent.com/IBM/cloud-pak/master/repo/case/ibm-integration-monitoring/1.0.3/OLM/catalog-sources-linux-amd64.yaml"
+
+# -------------------------------------------------------------------
+# 2-3. Namespace and Subscription
+#   Same namespace as Platform UI: its OperatorGroup and pull secret are reused.
+# -------------------------------------------------------------------
+namespace             = "integration"
+operator_install      = "auto"
+channel               = "v1.0"
+install_plan_approval = "Automatic"
+
+# -------------------------------------------------------------------
+# 4. Monitoring instance
+# -------------------------------------------------------------------
+instance_name      = "e2e-monitoring"
+monitoring_version = "12.4.17"
+license            = "L-ZQRR-PJL9T4" # 12.4.17; 12.4.13 uses L-VCNK-GTT2F3
+size               = "small" # small | medium | large
+storage_class      = "ocs-storagecluster-ceph-rbd" # block, RWO
+
+# data_storage_size   = "20Gi"
+# data_retention_days = 7
+# ui_route_host       = "e2em.apps.example.com"
+
+# -------------------------------------------------------------------
+# 5. Trace clients: namespaces running queue managers / integration
+#    runtimes that send traces. Creates SA + "e2em" token secret +
+#    RoleBinding (+ service-CA ConfigMap "e2em-ca").
+# -------------------------------------------------------------------
+# trace_clients = {
+#   mq  = {}
+#   ace = {}
+# }

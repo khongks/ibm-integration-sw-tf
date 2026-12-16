@@ -1,0 +1,20 @@
+# Copy to terraform.tfvars and edit. Omitted values use the defaults.
+
+namespace = "apic"
+
+# Null reads <mgmt>-admin-secret (the INITIAL password). Set it once you changed
+# the password at first Cloud Manager login, or use TF_VAR_admin_password.
+# admin_password = "..."
+
+# enabled               = true
+# heartbeat_interval    = 60   # seconds
+# metrics_sync_interval = 60   # seconds
+# runtime_name          = "apic-ocp"   # name of this API Connect in FAM
+# rerun                 = "1"          # change to force a re-run
+
+# IBM SaaS API Control Plane instead of the FAM in this cluster:
+# authentication_type = "apikey"
+# endpoint            = "https://<control-plane-host>"
+# ui_endpoint         = "https://<control-plane-ui-host>"   # default: endpoint
+# instance_id         = "<SaaS service instance id>"
+# api_key: export TF_VAR_api_key=...

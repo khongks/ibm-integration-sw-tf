@@ -1,0 +1,46 @@
+##############################################################################
+# terraform.tfvars.example
+#   cp terraform.tfvars.example terraform.tfvars
+#   tofu init && tofu apply
+#
+# Versions for CP4I 16.2.1:
+#   CASE 2.1.4  ->  channel v2.1  ->  Automation assets 4.4.4  (license L-VCNK-GTT2F3 or L-DPTV-SYNAFJ)
+##############################################################################
+
+kubeconfig_path = "~/.kube/config"
+
+# -------------------------------------------------------------------
+# Namespace: normally the CP4I namespace where Platform UI runs.
+# The 'integration' namespace and its OperatorGroup (integration-og) belong to
+# ../platform-ui, so this module must not create them again.
+# -------------------------------------------------------------------
+namespace             = "integration"
+create_namespace      = false
+create_operator_group = false
+require_platform_ui   = true
+
+# -------------------------------------------------------------------
+# Pull secret: set TF_VAR_entitlement_key to create ibm-entitlement-key
+# in the namespace (needed if it doesn't exist there yet).
+#   export TF_VAR_entitlement_key="<your-key>"
+# -------------------------------------------------------------------
+
+# -------------------------------------------------------------------
+# Operator
+# -------------------------------------------------------------------
+catalog_sources_url   = "https://raw.githubusercontent.com/IBM/cloud-pak/master/repo/case/ibm-integration-asset-repository/2.1.4/OLM/catalog-sources-linux-amd64.yaml"
+channel               = "v2.1"
+install_plan_approval = "Automatic"
+
+# -------------------------------------------------------------------
+# Instance
+# -------------------------------------------------------------------
+instance_name = "assets"
+ar_version    = "4.4"
+license       = "L-VCNK-GTT2F3"
+
+# Asset data: file storage, RWX.   CouchDB: block storage, RWO.
+asset_data_storage_class = "ocs-storagecluster-cephfs"
+couch_storage_class      = "ocs-storagecluster-ceph-rbd"
+# asset_data_storage_size = "2Gi"
+# couch_storage_size      = "10Gi"

@@ -1,0 +1,6 @@
+{
+  "description": "Mutual TLS: SSLCAUTH(REQUIRED) and SSLPEERMAP on CN=<instance>-client. A client certificate signed by the module's CA is generated into the Secret <instance>-client-tls.",
+  "settings": {
+    "client_cert": true
+  }
+}

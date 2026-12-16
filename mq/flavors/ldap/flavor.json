@@ -1,0 +1,11 @@
+{
+  "description": "Client connections authenticated against LDAP (CONNAUTH IDPWLDAP); mqapp1 on <channel>, mqadmin on <channel>_ADMIN.",
+  "vars": {
+    "ldap_conname": "openldap.ldap.svc.cluster.local(389)",
+    "ldap_seccomm": "NO",
+    "ldap_user": "uid=cpadmin,ou=Users,dc=cp,dc=internal",
+    "ldap_password": "Password",
+    "ldap_users_dn": "ou=Users,dc=cp,dc=internal",
+    "ldap_groups_dn": "ou=Groups,dc=cp,dc=internal"
+  }
+}

@@ -1,0 +1,120 @@
+##############################################################################
+# ibm-mq.tfvars
+# Copy this file to terraform.tfvars and fill in values for your cluster.
+# Usage: tofu apply -var-file="ibm-mq.tfvars"
+##############################################################################
+
+# Path to your OCP cluster kubeconfig
+kubeconfig_path = "~/.kube/config"
+
+# -------------------------------------------------------------------
+# IBM Entitlement Key
+#
+# Required to pull IBM MQ images from cp.icr.io.
+# Retrieve your key from:
+#   https://myibm.ibm.com/products-services/containerlibrary
+#
+# Recommended: pass via env var to avoid storing the key in this file:
+#   export TF_VAR_entitlement_key="<your-key>"
+# -------------------------------------------------------------------
+entitlement_key = ""
+
+# -------------------------------------------------------------------
+# MQ Admin Password (basicRegistry)
+#
+# Password for the 'admin' user in mqwebuser.xml.
+# Accepts plain-text or a Liberty-encoded value ({xor}/{ hash}).
+#
+# Recommended: pass via env var to avoid storing the password here:
+#   export TF_VAR_mq_admin_password="<your-password>"
+# -------------------------------------------------------------------
+mq_admin_password = ""
+
+# -------------------------------------------------------------------
+# 2. Namespace
+# -------------------------------------------------------------------
+namespace = "mq"
+
+# -------------------------------------------------------------------
+# 1. IBM Operator Catalog
+#
+# Pin to a specific CASE version for reproducible installs.
+# Browse available versions at:
+#   https://github.com/IBM/cloud-pak/tree/master/repo/case/ibm-mq
+#
+# To find the catalog-source name after applying:
+#   oc get catalogsource -n openshift-marketplace | grep mq
+# -------------------------------------------------------------------
+catalog_sources_url = "https://raw.githubusercontent.com/IBM/cloud-pak/master/repo/case/ibm-mq/4.1.1/OLM/catalog-sources.yaml"
+catalog_source_name = "ibmmq-operator-catalogsource"
+
+# -------------------------------------------------------------------
+# 3. Subscription
+#
+# List available channels:
+#   oc get packagemanifest ibm-mq -n openshift-marketplace \
+#     -o jsonpath='{.status.channels[*].name}'
+# -------------------------------------------------------------------
+channel          = "v4.1"
+csv_wait_retries = 40
+
+# -------------------------------------------------------------------
+# 5. TLS
+# -------------------------------------------------------------------
+tls_org            = "My Organisation"
+tls_validity_hours = 26280 # 3 years
+tls_cipher_spec    = "ANY_TLS13_OR_HIGHER"
+
+# -------------------------------------------------------------------
+# 6. QueueManager instance
+#
+# mq_version:  check the operator channel release notes for the latest
+#              supported image tag (e.g. 10.0.1.0-r2 for CASE 4.1.1).
+#
+# license:     choose the identifier that matches your entitlement:
+#   L-VCNK-GTT2F3  Production or NonProduction. IBM Integration Software 16.2.1 (operator v4.1)
+#   L-VEMB-RABZSN  Production or NonProduction. IBM Cloud Pak® for Integration 16.2.0 (operator v4.0)
+#   L-CXDB-XTZ9J8  Production. IBM MQ Advanced 10.0
+#   L-UMVX-XYNRAD  NonProduction. IBM MQ Advanced for Non-Production Environment 10.0
+#   See: https://www.ibm.com/docs/en/ibm-mq/10.0.x?topic=reference-licensing-api-references-mq-operator
+# -------------------------------------------------------------------
+mq_version        = "10.0.1.0-r2"
+license           = "L-UMVX-XYNRAD"
+license_use       = "NonProduction"
+availability_type = "SingleInstance"
+
+# -------------------------------------------------------------------
+# Storage
+#
+# SingleInstance requires ReadWriteOnce (RWO), e.g.:
+#   ocs-storagecluster-ceph-rbd    (ODF block storage)
+#   ibmc-block-gold                (IBM Cloud Block Storage)
+#
+# MultiInstance requires ReadWriteMany (RWX), e.g.:
+#   ocs-storagecluster-cephfs      (ODF file storage)
+#   ibmc-file-gold-gid             (IBM Cloud File Storage)
+#   ocs-external-storagecluster-ceph-rbd (ODF external)
+# -------------------------------------------------------------------
+storage_class = "ocs-external-storagecluster-ceph-rbd"
+storage_type  = "persistent-claim"
+storage_size  = "2Gi"
+
+# -------------------------------------------------------------------
+# 7. SNI Routes
+#
+# cluster_ingress_domain: the OCP apps domain, e.g.:
+#   oc get ingresses.config/cluster -o jsonpath='{.spec.domain}'
+#
+# sni_channels: channels that need an external SNI route (default shown).
+# -------------------------------------------------------------------
+cluster_ingress_domain = "apps.mycluster.example.com"
+sni_channels           = ["DEV.APP.SVRCONN", "MCP.SVRCONN"]
+
+# OpenTelemetry tracing to end-to-end monitoring: flavor "e2em" (default +
+# tracing) or e2e_monitoring = true on a queue manager. Needs this namespace
+# in ../e2e-monitoring trace_clients first (Secret e2em, ConfigMap e2em-ca).
+# queue_managers = { qma = { flavor = "e2em" }, qmb = { flavor = "e2em" } }
+# e2e_monitoring_namespace = "integration"
+# e2e_monitoring_instance  = "e2e-monitoring"
+# e2e_otel_endpoint        = null       # null = Monitoring status grpcs endpoint
+# e2e_monitor_level        = "normal"   # normal | quiet | off | debug

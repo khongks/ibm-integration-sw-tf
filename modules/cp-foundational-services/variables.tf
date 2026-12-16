@@ -1,0 +1,1 @@
+../../cp-foundational-services/variables.tf

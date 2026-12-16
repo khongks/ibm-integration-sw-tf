@@ -1,0 +1,1 @@
+../../ace-dashboard/variables.tf

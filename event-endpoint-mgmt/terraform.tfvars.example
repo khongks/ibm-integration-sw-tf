@@ -1,0 +1,53 @@
+##############################################################################
+# terraform.tfvars.example
+# Copy to terraform.tfvars and set the values for your cluster:
+#   cp terraform.tfvars.example terraform.tfvars
+#   export TF_VAR_entitlement_key="<your-key>"   # if ibm-entitlement-key isn't in the namespace
+#   tofu init && tofu apply
+#
+# Apply ../cert-manager first, and ../platform-ui for the Platform UI Keycloak login.
+##############################################################################
+
+kubeconfig_path = "~/.kube/config"
+
+# -------------------------------------------------------------------
+# Operator: CASE ibm-eventendpointmanagement 11.9.1 = channel v11.9
+# Cluster-scoped (watches all namespaces, like the other 16.2.1 operators):
+# -------------------------------------------------------------------
+namespace          = "eem"
+operator_namespace = "openshift-operators" # null = namespace-scoped in "eem"
+# operator_install = "auto"                # reuses an existing EEM operator
+
+# -------------------------------------------------------------------
+# License: IBM Integration Software 16.2.1
+# -------------------------------------------------------------------
+license     = "L-VCNK-GTT2F3"
+license_use = "CloudPakForIntegrationNonProduction"
+
+# -------------------------------------------------------------------
+# Manager
+# -------------------------------------------------------------------
+instance_name = "eem"
+# auth_type   = "INTEGRATION_KEYCLOAK"   # null = Keycloak if Platform UI is installed, else LOCAL
+storage_type  = "persistent-claim"
+storage_class = "ocs-storagecluster-ceph-rbd"
+# storage_size = "2Gi"
+
+# -------------------------------------------------------------------
+# Event Gateway (registers with the manager; no API key)
+# -------------------------------------------------------------------
+install_gateway = true
+gateway_name    = "eem-gw"
+gateway_group   = "egw-group"
+gateway_id      = "egw-1"
+# gateway_max_kafka_brokers = 3   # default 20 (one route each)
+
+# -------------------------------------------------------------------
+# Post-install: register in API Connect as an Event Gateway Service
+# -------------------------------------------------------------------
+# apic_integration = {
+#   enabled        = true
+#   apic_namespace = "apic"
+#   admin_password = "..."   # or TF_VAR_apic_integration; null = the initial admin password
+#   # mtls         = true
+# }

@@ -1,0 +1,102 @@
+##############################################################################
+# terraform.tfvars.example
+# Copy to terraform.tfvars (tofu/terraform load it automatically) and set
+# the values for your cluster:
+#   cp terraform.tfvars.example terraform.tfvars
+#   tofu init && tofu apply
+##############################################################################
+
+# Path to your OCP cluster kubeconfig (also used by the readiness wait scripts)
+kubeconfig_path = "~/.kube/config"
+
+# -------------------------------------------------------------------
+# IBM Entitlement Key
+#
+# Needed to pull IBM ACE images from cp.icr.io. Get your key from:
+#   https://myibm.ibm.com/products-services/containerlibrary
+#
+# Recommended: set it as an env var so the key isn't stored in this file:
+#   export TF_VAR_entitlement_key="<your-key>"
+# -------------------------------------------------------------------
+# entitlement_key = ""
+
+# -------------------------------------------------------------------
+# 1. IBM App Connect operator catalog
+#
+# The CASE version in the URL sets the operator version. Keep
+# catalog_sources_url, channel, ace_version and license consistent:
+#
+#   CASE    channel  ace_version    license
+#   13.5.0  v13.5    13.0.8.2-r1    L-RJGW-BUAA2R
+#   13.6.0  v13.6    13.0.9.0-r1    L-RJGW-BUAA2R
+#   13.7.0  v13.7    13.0.9.1-r1    L-FKNW-4ZEBCP
+#
+# Browse versions: https://github.com/IBM/cloud-pak/tree/master/repo/case/ibm-appconnect
+# Docs: https://www.ibm.com/docs/en/cloud-paks/cp-integration/16.2.1?topic=images-adding-catalog-sources-openshift-cluster
+# catalog_source_name is read from the YAML. Only set it to override.
+# -------------------------------------------------------------------
+catalog_sources_url = "https://raw.githubusercontent.com/IBM/cloud-pak/master/repo/case/ibm-appconnect/13.6.0/OLM/catalog-sources.yaml"
+
+# -------------------------------------------------------------------
+# 2. Namespace
+#
+# Set create_operator_group = false if the namespace already has an
+# OperatorGroup (for example, one shared with other CP4I operators).
+# -------------------------------------------------------------------
+namespace             = "ace"
+create_namespace      = true   # false = use an existing namespace and never delete it
+create_operator_group = true
+
+# -------------------------------------------------------------------
+# 3. Subscription
+#
+# To list the available channels:
+#   oc get packagemanifest ibm-appconnect -n openshift-marketplace \
+#     -o jsonpath='{.status.channels[*].name}'
+# -------------------------------------------------------------------
+channel               = "v13.6"
+install_plan_approval = "Automatic"
+csv_wait_retries      = 40
+
+# -------------------------------------------------------------------
+# 4. Dashboard instance
+#
+# license_use (ACE values; the MQ values "NonProduction"/"Production" are rejected):
+#   AppConnectEnterpriseNonProduction   | AppConnectEnterpriseProduction
+#     Standalone ACE. No Platform UI or Keycloak needed.
+#   CloudPakForIntegrationNonProduction | CloudPakForIntegrationProduction
+#     Needs a Platform UI (PlatformNavigator) instance, and the CP4I operator
+#     must watch this namespace. Otherwise the Dashboard stays Pending on its
+#     IntegrationKeycloakClient.
+# See: https://www.ibm.com/docs/en/app-connect/13.0?topic=resources-licensing-reference-app-connect-operator
+#
+# replicas: 1 for dev or non-HA, 3 for HA or production
+# enable_integration_keycloak: true to use CP4I Keycloak SSO (Keycloak must be installed first)
+# -------------------------------------------------------------------
+instance_name               = "ace-dashboard"
+ace_version                 = "13.0.9.0-r1"
+license                     = "L-RJGW-BUAA2R"
+license_use                 = "AppConnectEnterpriseNonProduction" # standalone; the 16.2.1 root uses CloudPakForIntegration* (platform mode)
+replicas                    = 1
+enable_api                  = true
+enable_integration_keycloak = false
+
+# -------------------------------------------------------------------
+# Storage
+#
+# persistent-claim needs a ReadWriteMany (RWX) StorageClass, e.g.:
+#   ocs-storagecluster-cephfs   (ODF CephFS)
+#   ibmc-file-gold-gid          (IBM Cloud File Storage)
+# Note: ceph-rbd StorageClasses are block storage and do NOT support RWX.
+#
+# Use storage_type = "ephemeral" for quick dev/test (no PVC is created).
+# -------------------------------------------------------------------
+storage_type  = "persistent-claim"
+storage_class = "ocs-storagecluster-cephfs"
+storage_size  = "5Gi"
+
+# -------------------------------------------------------------------
+# Readiness wait
+# -------------------------------------------------------------------
+catalog_wait_retries   = 20
+dashboard_wait_retries = 40

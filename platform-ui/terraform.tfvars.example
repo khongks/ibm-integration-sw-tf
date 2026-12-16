@@ -1,0 +1,70 @@
+##############################################################################
+# terraform.tfvars.example
+# Copy to terraform.tfvars (tofu/terraform load it automatically) and set
+# the values for your cluster:
+#   cp terraform.tfvars.example terraform.tfvars
+#   tofu init && tofu apply
+#
+# Apply ../cert-manager first.
+##############################################################################
+
+# Path to your OCP cluster kubeconfig (also used by the check/wait scripts)
+kubeconfig_path = "~/.kube/config"
+
+# -------------------------------------------------------------------
+# IBM Entitlement Key (Platform UI and Keycloak images are on cp.icr.io)
+#
+# Get your key from: https://myibm.ibm.com/products-services/containerlibrary
+# Only needed if ibm-entitlement-key doesn't exist in the namespace yet.
+# Recommended: export TF_VAR_entitlement_key="<your-key>"
+# -------------------------------------------------------------------
+# entitlement_key = ""
+
+# -------------------------------------------------------------------
+# 1. Platform UI operator catalog (used only when installing the operator)
+#
+# The CASE version is the operator version. Keep catalog_sources_url,
+# channel, integration_version and license consistent:
+#
+#   CASE    channel    integration_version  license
+#   9.0.2   v9.0       16.2.1               L-VCNK-GTT2F3 | L-DPTV-SYNAFJ
+#   8.3.7   v8.3-sc2   16.2.0               L-VEMB-RABZSN | L-UHEB-WGGTYF
+#
+# Browse versions: https://github.com/IBM/cloud-pak/tree/master/repo/case/ibm-integration-platform-navigator
+# -------------------------------------------------------------------
+catalog_sources_url = "https://raw.githubusercontent.com/IBM/cloud-pak/master/repo/case/ibm-integration-platform-navigator/9.0.2/OLM/catalog-sources.yaml"
+
+# -------------------------------------------------------------------
+# 2. Namespace
+# -------------------------------------------------------------------
+namespace             = "integration"
+create_namespace      = true
+create_operator_group = true
+
+# -------------------------------------------------------------------
+# 3. Subscription
+#
+# operator_install: auto (skip if a Platform UI operator already serves the
+# namespace) | always | never
+# -------------------------------------------------------------------
+operator_install      = "auto"
+channel               = "v9.0"
+install_plan_approval = "Automatic"
+csv_wait_retries      = 40
+
+# -------------------------------------------------------------------
+# 4. Platform UI instance
+#
+# Storage isn't configured here: PlatformNavigator has no storage field;
+# Keycloak's PostgreSQL uses the cluster's default StorageClass.
+# -------------------------------------------------------------------
+instance_name       = "platform-navigator"
+integration_version = "16.2.1"
+license             = "L-VCNK-GTT2F3"
+replicas            = 3 # 1 for dev / non-HA
+
+# Extra spec fields (oc explain platformnavigator.spec), e.g.:
+# spec_overrides = { uiHostname = "cp4i.apps.example.com" }
+spec_overrides = {}
+
+platform_ui_wait_retries = 90

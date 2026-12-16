@@ -1,0 +1,24 @@
+# Copy to terraform.tfvars and edit. Omitted values use the defaults.
+# Passwords: prefer TF_VAR_admin_password / TF_VAR_smtp, or keep this file private.
+
+namespace = "apic"
+
+# Null reads <mgmt>-admin-secret, which keeps the INITIAL password. Set it once
+# you changed the password at first Cloud Manager login.
+# admin_password = "..."
+
+smtp = {
+  host         = "smtp.example.com"
+  port         = 587
+  username     = ""
+  password     = ""
+  # tls_client_profile = "tls-client-profile-default"   # TLS/STARTTLS servers
+  sender_name  = "API Connect"
+  sender_email = "apic@example.com"
+}
+
+# steps                  = ["mail", "analytics", "gateway", "portal", "nanogateway"]
+# service_names          = { analytics = "analytics-service", gateway = "gateway-service", portal = "portal-service", nanogateway = "nano-gateway-service" }
+# nano_api_endpoint_base = "https://api.<gatewayDomain>"
+# link_analytics         = true
+# rerun                  = "1"   # change to force a re-run

@@ -1,0 +1,46 @@
+##############################################################################
+# terraform.tfvars.example
+# Copy to terraform.tfvars (tofu/terraform load it automatically):
+#   cp terraform.tfvars.example terraform.tfvars
+#   tofu init && tofu apply
+##############################################################################
+
+# Path to your OCP cluster kubeconfig (also used by the check/wait scripts)
+kubeconfig_path = "~/.kube/config"
+
+# -------------------------------------------------------------------
+# 0. Existing cert-manager check
+#
+# operator_install:
+#   auto    skip the install if cert-manager already runs (default)
+#   always  always install it
+#   never   never install it, only check that it's running
+#
+# Only one cert-manager may run per cluster.
+# -------------------------------------------------------------------
+operator_install = "auto"
+
+# -------------------------------------------------------------------
+# 1-3. Operator (used only when installing)
+#
+# stable-v1 follows the latest 1.x; stable-v1.<minor> pins a minor. List with:
+#   oc get packagemanifest openshift-cert-manager-operator -n openshift-marketplace \
+#     -o jsonpath='{.status.channels[*].name}'
+# -------------------------------------------------------------------
+operator_namespace    = "cert-manager-operator"
+create_operator_group = true
+catalog_source        = "redhat-operators"
+channel               = "stable-v1"
+install_plan_approval = "Automatic"
+
+# -------------------------------------------------------------------
+# 5. Optional self-signed ClusterIssuer
+# -------------------------------------------------------------------
+create_cluster_issuer = false
+cluster_issuer_name   = "selfsigned-cluster-issuer"
+
+# -------------------------------------------------------------------
+# Readiness waits
+# -------------------------------------------------------------------
+csv_wait_retries     = 20
+operand_wait_retries = 40
